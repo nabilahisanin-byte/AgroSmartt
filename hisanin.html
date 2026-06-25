@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroSmart - Jadwal Irigasi Sederhana</title>
+  <style>
+    :root {
+      --primary: #2f855a;
+      --primary-dark: #276749;
+      --secondary: #68d391;
+      --accent: #f6ad55;
+      --bg: #f4fff7;
+      --card: rgba(255, 255, 255, 0.88);
+      --text: #1f2937;
+      --muted: #6b7280;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      --radius: 20px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #e6ffed 0%, #f4fff7 45%, #d9f99d 100%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .bg-shape {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.3;
+      z-index: 0;
+    }
+
+    .shape1 {
+      width: 250px;
+      height: 250px;
+      background: #86efac;
+      top: -50px;
+      left: -50px;
+    }
+
+    .shape2 {
+      width: 300px;
+      height: 300px;
+      background: #fde68a;
+      bottom: -80px;
+      right: -50px;
+    }
+
+    .container {
+      width: min(1100px, 92%);
+      margin: auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      padding: 28px 0;
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(12px);
+      border-radius: 18px;
+      padding: 16px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      letter-spacing: 0.5px;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+      padding: 30px 0 10px;
+    }
+
+    .hero-text h1 {
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      line-height: 1.1;
+      margin-bottom: 16px;
+      color: var(--primary-dark);
+    }
+
+    .hero-text p {
+      font-size: 1.05rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+      line-height: 1.8;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: var(--primary-dark);
+      font-weight: 700;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 20px rgba(47, 133, 90, 0.12);
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 14px 22px;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 700;
+      transition: 0.3s ease;
+      display: inline-block;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 10px 20px rgba(47, 133, 90, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: white;
+      color: var(--primary-dark);
+      box-shadow: var(--shadow);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+    }
+
+    .hero-card {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(104, 211, 145, 0.15), rgba(246, 173, 85, 0.12));
+      z-index: 0;
+    }
+
+    .hero-card-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-card h3 {
+      color: var(--primary-dark);
+      margin-bottom: 14px;
+      font-size: 1.3rem;
+    }
+
+    .hero-card ul {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+    }
+
+    .hero-card li {
+      background: rgba(255, 255, 255, 0.8);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.96rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+    }
+
+    section {
+      padding: 28px 0;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .section-title h2 {
+      font-size: 2rem;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+
+    .section-title p {
+      color: var(--muted);
+      max-width: 700px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      padding: 22px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+    }
+
+    .card h3 {
+      margin-bottom: 12px;
+      color: var(--primary-dark);
+    }
+
+    .card p, .card li {
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .card ul {
+      padding-left: 18px;
+    }
+
+    .form-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .form-card, .result-card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      padding: 26px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .form-card h3, .result-card h3 {
+      margin-bottom: 16px;
+      color: var(--primary-dark);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 14px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 14px;
+      font-size: 1rem;
+      outline: none;
+      transition: 0.3s;
+      background: #fff;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(47, 133, 90, 0.12);
+    }
+
+    .result-box {
+      background: linear-gradient(135deg, #ecfdf5, #fefce8);
+      border: 1px solid #d1fae5;
+      border-radius: 16px;
+      padding: 18px;
+      min-height: 220px;
+    }
+
+    .result-box h4 {
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+    }
+
+    .result-box p {
+      color: #374151;
+      line-height: 1.8;
+      margin-bottom: 10px;
+    }
+
+    .tips {
+      margin-top: 12px;
+      padding-left: 18px;
+      color: #4b5563;
+      line-height: 1.8;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 14px;
+    }
+
+    .flow-step {
+      background: var(--card);
+      padding: 18px 14px;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      position: relative;
+    }
+
+    footer {
+      padding: 32px 0 50px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 992px) {
+      .hero,
+      .form-section,
+      .grid-3,
+      .flow {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        padding-top: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-shape shape1"></div>
+  <div class="bg-shape shape2"></div>
+
+  <header class="container">
+    <nav>
+      <div class="logo">Agro<span>Smart</span></div>
+      <div class="nav-links">
+        <a href="#tentang">Tentang</a>
+        <a href="#fitur">Fitur</a>
+        <a href="#simulasi">Simulasi</a>
+        <a href="#alur">Alur Sistem</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-text">
+        <div class="badge">Website Jadwal Irigasi Sederhana</div>
+        <h1>Membantu Petani Menentukan Jadwal Penyiraman dengan Mudah</h1>
+        <p>
+          AgroSmart adalah sistem sederhana berbasis website yang membantu petani
+          menentukan jadwal irigasi berdasarkan jenis tanaman dan umur tanaman.
+          Praktis, hemat air, dan mudah digunakan melalui HP maupun laptop.
+        </p>
+        <div class="hero-buttons">
+          <a href="#simulasi" class="btn btn-primary">Coba Simulasi</a>
+          <a href="#tentang" class="btn btn-secondary">Pelajari Sistem</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-card-content">
+          <h3>Manfaat Utama</h3>
+          <ul>
+            <li>Menentukan jadwal penyiraman tanaman secara sederhana</li>
+            <li>Menghemat penggunaan air agar lebih efisien</li>
+            <li>Mengurangi kesalahan penyiraman terlalu banyak atau terlalu sedikit</li>
+            <li>Cocok untuk petani pemula tanpa alat tambahan</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="tentang">
+      <div class="section-title">
+        <h2>Tentang Sistem</h2>
+        <p>
+          Sistem ini dibuat untuk membantu menyelesaikan masalah penyiraman tanaman
+          yang tidak teratur. Semua data dimasukkan langsung oleh pengguna, lalu
+          sistem memberikan rekomendasi jadwal irigasi berdasarkan aturan sederhana.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>Tujuan Sistem</h3>
+          <p>
+            Membantu petani menentukan jadwal penyiraman, menghemat air, dan
+            mempermudah pengelolaan lahan melalui website yang sederhana.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>Masalah Utama</h3>
+          <ul>
+            <li>Penyiraman tanpa jadwal pasti</li>
+            <li>Penggunaan air terlalu banyak atau terlalu sedikit</li>
+            <li>Kurangnya informasi waktu penyiraman yang tepat</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Komponen TI</h3>
+          <ul>
+            <li>HTML untuk struktur website</li>
+            <li>CSS untuk desain tampilan</li>
+            <li>JavaScript untuk logika rekomendasi</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="fitur">
+      <div class="section-title">
+        <h2>Fitur AgroSmart</h2>
+        <p>
+          Tampilan website dirancang modern dan mudah dipahami agar dapat digunakan
+          oleh berbagai kalangan petani dengan cepat.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>Input Mudah</h3>
+          <p>Petani cukup memilih jenis tanaman dan memasukkan umur tanaman.</p>
+        </div>
+        <div class="card">
+          <h3>Proses Cepat</h3>
+          <p>Sistem langsung memproses data menggunakan aturan sederhana berbasis logika.</p>
+        </div>
+        <div class="card">
+          <h3>Output Jelas</h3>
+          <p>Hasil ditampilkan berupa jadwal penyiraman, penjelasan singkat, dan tips praktis.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="simulasi">
+      <div class="section-title">
+        <h2>Simulasi Jadwal Irigasi</h2>
+        <p>
+          Masukkan jenis tanaman dan umur tanaman untuk mendapatkan rekomendasi
+          penyiraman secara otomatis.
+        </p>
+      </div>
+
+      <div class="form-section">
+        <div class="form-card">
+          <h3>Form Input Data</h3>
+          <div class="form-group">
+            <label for="tanaman">Jenis Tanaman</label>
+            <select id="tanaman">
+              <option value="">-- Pilih Tanaman Pangan --</option>
+              <option value="padi">Padi</option>
+              <option value="jagung">Jagung</option>
+              <option value="kedelai">Kedelai</option>
+              <option value="singkong">Singkong</option>
+              <option value="ubi">Ubi Jalar</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="umur">Umur Tanaman (minggu)</label>
+            <input type="number" id="umur" min="0" placeholder="Contoh: 3" />
+          </div>
+
+          <button class="btn btn-primary" onclick="hitungIrigasi()">Lihat Rekomendasi</button>
+        </div>
+
+        <div class="result-card">
+          <h3>Hasil Rekomendasi</h3>
+          <div class="result-box" id="hasil">
+            <h4>Belum ada data</h4>
+            <p>Silakan isi jenis tanaman dan umur tanaman terlebih dahulu.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="alur">
+      <div class="section-title">
+        <h2>Alur Kerja Sistem</h2>
+        <p>
+          AgroSmart bekerja dengan alur input data, pemrosesan aturan sederhana,
+          lalu menampilkan hasil rekomendasi kepada petani.
+        </p>
+      </div>
+
+      <div class="flow">
+        <div class="flow-step">Petani membuka website</div>
+        <div class="flow-step">Input jenis dan umur tanaman</div>
+        <div class="flow-step">Data dikirim ke sistem</div>
+        <div class="flow-step">Sistem mencocokkan aturan</div>
+        <div class="flow-step">Rekomendasi dibuat</div>
+        <div class="flow-step">Hasil ditampilkan</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">
+        <h2>Kelebihan Sistem</h2>
+        <p>
+          Sistem ini sederhana tetapi tetap bermanfaat untuk mendukung kegiatan pertanian.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>Mudah Digunakan</h3>
+          <p>Tidak perlu sensor atau alat tambahan, cukup menggunakan browser.</p>
+        </div>
+        <div class="card">
+          <h3>Biaya Rendah</h3>
+          <p>Cocok diterapkan dengan biaya minimal, terutama untuk petani pemula.</p>
+        </div>
+        <div class="card">
+          <h3>Efektif dan Praktis</h3>
+          <p>Rekomendasi cepat dipahami dan bisa langsung diterapkan di lapangan.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <p><strong>AgroSmart</strong> - Sistem Jadwal Irigasi Sederhana untuk Teknologi Produksi Tanaman Pangan</p>
+  </footer>
+
+  <script>
+    const dataTanaman = {
+      padi: {
+        nama: "Padi",
+        saran: "Tanaman padi membutuhkan ketersediaan air yang cukup agar tumbuh optimal.",
+        aturan: [
+          { maks: 2, jadwal: "Siram setiap hari" },
+          { maks: 6, jadwal: "Siram setiap 2 hari sekali" },
+          { maks: 999, jadwal: "Siram setiap 3 hari sekali" }
+        ],
+        tips: ["Pastikan lahan tidak terlalu kering.", "Gunakan air secukupnya, jangan berlebihan.", "Sesuaikan dengan kondisi cuaca di lapangan."]
+      },
+      jagung: {
+        nama: "Jagung",
+        saran: "Tanaman jagung membutuhkan penyiraman teratur, terutama pada fase awal pertumbuhan.",
+        aturan: [
+          { maks: 2, jadwal: "Siram setiap hari" },
+          { maks: 5, jadwal: "Siram setiap 2 hari sekali" },
+          { maks: 999, jadwal: "Siram setiap 3-4 hari sekali" }
+        ],
+        tips: ["Perhatikan kelembapan tanah sebelum menyiram.", "Kurangi penyiraman saat tanah masih basah.", "Lakukan penyiraman pagi atau sore hari."]
+      },
+      kedelai: {
+        nama: "Kedelai",
+        saran: "Kedelai sensitif terhadap kelebihan air, terutama setelah memasuki fase pembungaan.",
+        aturan: [
+          { maks: 2, jadwal: "Siram setiap hari" },
+          { maks: 5, jadwal: "Siram setiap 2 hari sekali" },
+          { maks: 999, jadwal: "Siram setiap 3 hari sekali" }
+        ],
+        tips: ["Hindari genangan air di lahan.", "Kurangi penyiraman saat musim hujan.", "Penyiraman terbaik dilakukan pagi hari."]
+      },
+      singkong: {
+        nama: "Singkong",
+        saran: "Singkong tahan kekeringan, tidak memerlukan penyiraman terlalu sering setelah tanaman besar.",
+        aturan: [
+          { maks: 3, jadwal: "Siram setiap 2 hari sekali" },
+          { maks: 999, jadwal: "Siram setiap 5-7 hari sekali" }
+        ],
+        tips: ["Singkong tidak perlu banyak air setelah tumbuh besar.", "Pastikan drainase lahan baik.", "Siram lebih sering saat musim kemarau panjang."]
+      },
+      ubi: {
+        nama: "Ubi Jalar",
+        saran: "Ubi jalar memerlukan kelembapan tanah yang stabil terutama di fase awal penanaman.",
+        aturan: [
+          { maks: 2, jadwal: "Siram setiap hari" },
+          { maks: 6, jadwal: "Siram setiap 2 hari sekali" },
+          { maks: 999, jadwal: "Siram setiap 4 hari sekali" }
+        ],
+        tips: ["Jaga kelembapan tanah tapi hindari genangan.", "Kurangi penyiraman menjelang panen.", "Lakukan penyiraman di sore hari."]
+      }
+    };
+
+    function hitungIrigasi() {
+      const tanaman = document.getElementById("tanaman").value;
+      const umur = parseInt(document.getElementById("umur").value);
+      const hasil = document.getElementById("hasil");
+
+      if (!tanaman || isNaN(umur) || umur < 0) {
+        hasil.innerHTML = `
+          <h4>Data belum lengkap</h4>
+          <p>Masukkan jenis tanaman dan umur tanaman dengan benar.</p>
+        `;
+        return;
+      }
+
+      const data = dataTanaman[tanaman];
+      if (!data) {
+        hasil.innerHTML = `<h4>Tanaman tidak ditemukan</h4><p>Pilih tanaman dari daftar yang tersedia.</p>`;
+        return;
+      }
+
+      const aturan = data.aturan.find(a => umur <= a.maks);
+      const jadwal = aturan ? aturan.jadwal : "Data tidak tersedia";
+
+      hasil.innerHTML = `
+        <h4>Rekomendasi Irigasi</h4>
+        <p><strong>Tanaman:</strong> ${data.nama}</p>
+        <p><strong>Umur Tanaman:</strong> ${umur} minggu</p>
+        <p><strong>Jadwal Penyiraman:</strong> ${jadwal}</p>
+        <p><strong>Saran:</strong> ${data.saran}</p>
+        <ul class="tips">
+          ${data.tips.map(tip => `<li>${tip}</li>`).join("")}
+        </ul>
+      `;
+    }
+  </script>
+</body>
+</html>
